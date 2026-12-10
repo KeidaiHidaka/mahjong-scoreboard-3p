@@ -32,6 +32,7 @@ function ModalWin({ visible, winnerIndex, players, onSubmit, onCancel, initialMe
   const [fu, setFu] = useState(30);
   const [method, setMethod] = useState(initialMethod);
   const [loserIndex, setLoserIndex] = useState(null);
+  const [waremeIndex, setWaremeIndex] = useState(null);
   const [ippatsu, setIppatsu] = useState(false);
   const [redDora, setRedDora] = useState(0);
   const [uraDora, setUraDora] = useState(0);
@@ -46,6 +47,7 @@ function ModalWin({ visible, winnerIndex, players, onSubmit, onCancel, initialMe
       setFu(30);
       setMethod(initialMethod);
       setLoserIndex(null);
+      setWaremeIndex(null);
       setIppatsu(false);
       setRedDora(0);
       setUraDora(0);
@@ -55,6 +57,26 @@ function ModalWin({ visible, winnerIndex, players, onSubmit, onCancel, initialMe
   }, [visible, initialMethod]);
 
   const chipUnit = (ippatsu ? 1 : 0) + redDora + uraDora;
+
+  const getWaremeHint = () => {
+    if (waremeIndex === null || !players[waremeIndex]) return "";
+    const waremeName = players[waremeIndex].name;
+    if (waremeIndex === winnerIndex) {
+      return `和了者（${waremeName}）が割れ目のため、和了点が2倍になります`;
+    }
+    if (method === "tsumo") {
+      return `${waremeName}の支払い分のみ和了点が2倍になります`;
+    }
+    if (loserIndex === null) {
+      return `${waremeName}が放銃者の場合、和了点が2倍になります`;
+    }
+    if (waremeIndex === loserIndex) {
+      return `放銃者（${waremeName}）が割れ目のため、和了点が2倍になります`;
+    }
+    return `和了者・放銃者以外が割れ目のため、今回は通常点数です`;
+  };
+
+  const waremeHint = getWaremeHint();
 
   const handleSubmit = () => {
     const validationError = getHanFuValidationError(han, fu, method);
@@ -67,7 +89,7 @@ function ModalWin({ visible, winnerIndex, players, onSubmit, onCancel, initialMe
       return;
     }
     setError(""); // エラーなしの場合はクリアしてから送信
-    onSubmit({ han, fu, method, loserIndex, ippatsu, redDora, uraDora });
+    onSubmit({ han, fu, method, loserIndex, waremeIndex, ippatsu, redDora, uraDora });
   };
 
   // 符計算モーダルから符が確定された時の処理
@@ -179,6 +201,24 @@ function ModalWin({ visible, winnerIndex, players, onSubmit, onCancel, initialMe
               </select>
             </div>
           )}
+
+          <div className="form-group">
+            <label>割れ目</label>
+            <select
+              value={waremeIndex === null ? "" : waremeIndex}
+              onChange={(e) =>
+                setWaremeIndex(e.target.value === "" ? null : Number(e.target.value))
+              }
+            >
+              <option value="">なし</option>
+              {players.map((p, i) => (
+                <option key={i} value={i}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+            {waremeHint && <div className="win-modal__wareme-hint">{waremeHint}</div>}
+          </div>
 
           <div className="win-modal__chips-section">
             <h3 className="win-modal__chips-title">ボーナスチップ</h3>

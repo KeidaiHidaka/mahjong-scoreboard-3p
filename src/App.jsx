@@ -721,12 +721,13 @@ function App() {
     setShowModalWin(true);
   };
 
-  // 和了処理（3人麻雀：ツモ損あり・1本場1,000点（ツモ各500点）・チップ他家2人から徴収）
+  // 和了処理（3人麻雀：ツモ損あり・1本場1,000点（ツモ各500点）・チップ他家2人から徴収・割れ目和了点2倍）
   const handleWinSubmit = ({
     han,
     fu,
     method,
     loserIndex,
+    waremeIndex = null,
     ippatsu = false,
     redDora = 0,
     uraDora = 0,
@@ -762,48 +763,68 @@ function App() {
     const tsumoHonbaEach = currentHonba * 500;
     const chipUnit = (ippatsu ? 1 : 0) + redDora + uraDora;
 
+    const validWaremeIndex =
+      typeof waremeIndex === "number" &&
+      waremeIndex >= 0 &&
+      waremeIndex < updatedPlayers.length
+        ? waremeIndex
+        : null;
+
     if (method === "tsumo") {
-      // ツモの場合（本場は他家2人それぞれ+500点×本場、チップは他家2人から各chipUnit枚）
+      // ツモの場合（和了点のみ割れ目2倍。本場は他家2人それぞれ+500点×本場、チップは他家2人から各chipUnit枚）
       if (winnerIsDealer) {
         // 親ツモ
-        const childPay = result.child + tsumoHonbaEach;
         updatedPlayers.forEach((player, index) => {
           if (index !== winnerIndex) {
-            player.score -= childPay;
-            if (chipUnit > 0) player.chips -= chipUnit;
-            details.push({
-              from: player.name,
-              to: winner.name,
-              points: childPay,
-            });
-          }
-        });
-        gain = childPay * 2;
-      } else {
-        // 子ツモ
-        const parentPay = result.parent + tsumoHonbaEach;
-        const childPay = result.child + tsumoHonbaEach;
-        updatedPlayers.forEach((player, index) => {
-          if (index !== winnerIndex) {
-            const payment = index === round.dealerIndex ? parentPay : childPay;
+            const isWaremeDoubled =
+              validWaremeIndex !== null &&
+              (validWaremeIndex === winnerIndex || validWaremeIndex === index);
+            const basePay = isWaremeDoubled ? result.child * 2 : result.child;
+            const payment = basePay + tsumoHonbaEach;
             player.score -= payment;
             if (chipUnit > 0) player.chips -= chipUnit;
+            gain += payment;
             details.push({
               from: player.name,
               to: winner.name,
               points: payment,
+              isWaremeDoubled,
             });
           }
         });
-        gain = parentPay + childPay;
+      } else {
+        // 子ツモ
+        updatedPlayers.forEach((player, index) => {
+          if (index !== winnerIndex) {
+            const rawBase = index === round.dealerIndex ? result.parent : result.child;
+            const isWaremeDoubled =
+              validWaremeIndex !== null &&
+              (validWaremeIndex === winnerIndex || validWaremeIndex === index);
+            const basePay = isWaremeDoubled ? rawBase * 2 : rawBase;
+            const payment = basePay + tsumoHonbaEach;
+            player.score -= payment;
+            if (chipUnit > 0) player.chips -= chipUnit;
+            gain += payment;
+            details.push({
+              from: player.name,
+              to: winner.name,
+              points: payment,
+              isWaremeDoubled,
+            });
+          }
+        });
       }
       if (chipUnit > 0) {
         winner.chips += chipUnit * 2;
       }
     } else {
-      // ロンの場合（本場は放銃者から+1000点×本場、チップは放銃者からchipUnit枚）
+      // ロンの場合（和了点のみ割れ目2倍。本場は放銃者から+1000点×本場、チップは放銃者からchipUnit枚）
       const loser = updatedPlayers[loserIndex];
-      const payment = result.total + honbaBonus;
+      const isWaremeDoubled =
+        validWaremeIndex !== null &&
+        (validWaremeIndex === winnerIndex || validWaremeIndex === loserIndex);
+      const basePay = isWaremeDoubled ? result.total * 2 : result.total;
+      const payment = basePay + honbaBonus;
       loser.score -= payment;
       if (chipUnit > 0) {
         loser.chips -= chipUnit;
@@ -814,8 +835,19 @@ function App() {
         from: loser.name,
         to: winner.name,
         points: payment,
+        isWaremeDoubled,
       });
     }
+
+    const waremeInfo =
+      validWaremeIndex !== null
+        ? {
+            playerIndex: validWaremeIndex,
+            playerName: updatedPlayers[validWaremeIndex].name,
+            applied: details.some((d) => d.isWaremeDoubled),
+            isWinner: validWaremeIndex === winnerIndex,
+          }
+        : null;
 
     // リーチボーナスの計算
     if (reachSticks > 0) {
@@ -856,7 +888,7 @@ function App() {
     setReachSticks(0);
     setShowModalWin(false);
 
-    const historyType = `${winner.name} ${method === "tsumo" ? "ツモ" : "ロン"} ${han}翻${fu}符`;
+    const historyType = `${winner.name} ${method === "tsumo" ? "ツモ" : "ロン"} ${han}翻${fu}符${waremeInfo?.applied ? "（割れ目）" : ""}`;
     const historyItem = {
       wind: originalRound.wind,
       number: originalRound.number,
@@ -868,6 +900,7 @@ function App() {
       scoreChanges,
       chipChanges,
       chipInfo,
+      waremeInfo,
       tobiEvents: newlyBusted,
       bustedBy: originalBustedBy,
       dealerName: players[originalRound.dealerIndex].name,
@@ -892,6 +925,7 @@ function App() {
       honba: currentHonba,
       honbaBonus,
       chipInfo,
+      waremeInfo,
       tobiEvents: newlyBusted,
       totalGain: gain,
       dealerIndex: round.dealerIndex,

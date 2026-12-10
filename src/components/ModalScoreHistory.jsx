@@ -126,6 +126,7 @@ function ModalScoreHistory({ visible, history, onClose, onCsvExport }) {
                         {item.details.map((detail, detailIndex) => (
                           <li key={detailIndex}>
                             {detail.from} → {detail.to}: {detail.points}点
+                            {detail.isWaremeDoubled ? "（割れ目×2）" : ""}
                           </li>
                         ))}
                       </ul>
@@ -160,6 +161,12 @@ function ModalScoreHistory({ visible, history, onClose, onCsvExport }) {
                             ))}
                         </div>
                       )}
+                    </div>
+                  )}
+
+                  {item.waremeInfo && item.waremeInfo.applied && (
+                    <div className="history-wareme-bonus">
+                      <p>割れ目: {item.waremeInfo.playerName}（和了点2倍）</p>
                     </div>
                   )}
 

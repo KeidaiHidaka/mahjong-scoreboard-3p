@@ -68,6 +68,9 @@ function ModalResult({ visible, result, players, onClose }) {
               <li key={idx}>
                 <span className="modal-result__transfer">
                   {item.from} → {item.to}
+                  {item.isWaremeDoubled && (
+                    <span className="modal-result__wareme-tag">割れ目×2</span>
+                  )}
                 </span>
                 <span
                   className={`modal-result__points ${
@@ -82,6 +85,15 @@ function ModalResult({ visible, result, players, onClose }) {
             ))}
           </ul>
         </div>
+
+        {result.waremeInfo && (
+          <div className="modal-result__wareme-bonus">
+            割れ目: {result.waremeInfo.playerName}
+            {result.waremeInfo.applied
+              ? "（和了点2倍適用）"
+              : "（今回の和了は対象外）"}
+          </div>
+        )}
 
         {result.honbaBonus > 0 && (
           <div className="modal-result__reach-bonus">
