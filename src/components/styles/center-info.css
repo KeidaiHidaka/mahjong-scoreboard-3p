@@ -1,0 +1,188 @@
+/* ========================================
+   center-info.css - センター情報
+   ======================================== */
+
+.center-info {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  z-index: 10;
+}
+
+.round-info {
+  font-size: 30px;
+  font-weight: bold;
+  color: var(--color-white);
+  margin-bottom: var(--spacing-lg);
+  text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.8);
+  background: rgba(0, 0, 0, 0.2);
+  padding: var(--spacing-sm) var(--spacing-lg);
+  border-radius: var(--border-radius-md);
+  border: 2px solid var(--color-accent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.2;
+}
+
+.round-info__honba {
+  font-size: 0.55em;
+  color: var(--color-gold);
+  margin-top: 2px;
+}
+
+.reach-sticks {
+  font-size: 16px;
+  color: var(--color-gold);
+  margin-bottom: var(--spacing-xl);
+  font-weight: bold;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+}
+
+.center-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  align-items: center;
+}
+
+.mahjong-app__haipai-button {
+  padding: var(--spacing-sm) var(--spacing-lg);
+  font-size: 16px;
+  font-weight: bold;
+  background: linear-gradient(135deg, var(--color-primary), #4a90e2);
+  color: var(--color-white);
+  border: none;
+  border-radius: var(--border-radius-md);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: var(--shadow-md);
+}
+
+.mahjong-app__haipai-button:hover {
+  background: linear-gradient(135deg, #4a90e2, var(--color-primary));
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.mahjong-app__haipai-button:active {
+  transform: translateY(0);
+}
+
+.mahjong-app__draw-button {
+  padding: var(--spacing-md) var(--spacing-xl);
+  font-size: 18px;
+  font-weight: bold;
+  background: linear-gradient(135deg, #ff8c42, var(--color-warning));
+  color: var(--color-white);
+  border: none;
+  border-radius: var(--border-radius-md);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: var(--shadow-md);
+}
+
+.mahjong-app__draw-button:hover {
+  background: linear-gradient(135deg, var(--color-warning), #e55a2b);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.mahjong-app__draw-button:active {
+  transform: translateY(0);
+}
+
+/* レスポンシブ調整 */
+/* @media (max-width: 768px) {
+  .round-info {
+    font-size: 30px;
+  }
+} */
+
+@media (max-width: 768px) {
+  .round-info {
+    font-size: 20px;
+    margin-bottom: 4px; 
+    padding: 2px var(--spacing-sm);
+  }
+  
+  .reach-sticks {
+    font-size: 14px;
+    margin-bottom: var(--spacing-md); 
+  }
+  
+  .mahjong-app__draw-button {
+    padding: var(--spacing-sm) var(--spacing-md); 
+    font-size: 14px;
+  }
+}
+
+
+
+/* 極小画面用 */
+@media (max-width: 400px) {
+  .round-info {
+    font-size: 20px;
+    margin-bottom: 2px;
+    padding: 2px 8px;
+  }
+  
+  .reach-sticks {
+    font-size: 11px;
+    margin-bottom: 2px;
+  }
+  
+  .mahjong-app__draw-button {
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+}
+
+@media (max-height: 600px) {
+  .round-info {
+    font-size: 20px;
+    margin-bottom: 4px; 
+    padding: 2px var(--spacing-sm);
+  }
+  
+  .reach-sticks {
+    font-size: 11px;
+    margin-bottom: 2px;
+  }
+  
+  .mahjong-app__draw-button {
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+}
+
+/* タブレット・PC用レイアウト（769px以上） */
+@media (min-width: 769px) {
+  .center-info {
+    background: rgba(0, 0, 0, 0.22);
+    border: 2px solid rgba(74, 163, 115, 0.65);
+    border-radius: var(--border-radius-xl);
+    padding: 20px 28px;
+    box-shadow: var(--shadow-lg);
+    backdrop-filter: blur(6px);
+    min-width: 240px;
+  }
+
+  .center-info .round-info {
+    font-size: 32px;
+    margin-bottom: var(--spacing-md);
+  }
+
+  .center-info .reach-sticks {
+    font-size: 17px;
+    margin-bottom: var(--spacing-lg);
+  }
+
+  .center-info .center-buttons {
+    flex-direction: row;
+    justify-content: center;
+    gap: var(--spacing-md);
+  }
+}

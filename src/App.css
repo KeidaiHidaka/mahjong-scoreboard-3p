@@ -1,0 +1,27 @@
+/* ========================================
+   App.css - メインアプリケーションのスタイル
+   ======================================== */
+
+/* 全ての基本スタイルをインポート */
+@import './components/styles/globals.css';
+@import './components/styles/layout.css';
+@import './components/styles/player-panel.css';
+@import './components/styles/center-info.css';
+@import './components/styles/buttons.css';
+@import './components/styles/modals.css';
+@import './components/styles/forms.css';
+
+/* アプリ固有の追加スタイル */
+.mahjong-app {
+  /* layout.cssで定義済み */
+}
+
+/* 削除：grid-areaはlayout.cssで直接指定するように変更
+.player-panel--left {
+  grid-area: left-player;
+}
+
+.player-panel--right {
+  grid-area: right-player;
+}
+*/
